@@ -1,118 +1,137 @@
-# TMDB MCP Server
+<div align="center">
 
-> A Model Context Protocol (MCP) server that gives AI assistants like Claude direct access to The Movie Database (TMDB) — search movies, discover trending content, and fetch reviews, all from a natural language conversation.
+<img src="https://github.com/simentob.png" width="120" style="border-radius: 50%" />
+
+# 🎬 TMDB MCP Server
+
+**Et Model Context Protocol-prosjekt som gir Claude direkte tilgang til filmdatabasen TMDB**
+
+[![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![MCP](https://img.shields.io/badge/MCP-FastMCP-blueviolet?style=for-the-badge)](https://github.com/modelcontextprotocol/python-sdk)
+[![TMDB](https://img.shields.io/badge/API-TMDB-01B4E4?style=for-the-badge&logo=themoviedatabase&logoColor=white)](https://developer.themoviedb.org)
+[![uv](https://img.shields.io/badge/Pakkebehandler-uv-DE5FE9?style=for-the-badge)](https://github.com/astral-sh/uv)
+[![Lisens](https://img.shields.io/badge/Lisens-MIT-green?style=for-the-badge)](LICENSE)
+
+</div>
 
 ---
 
-## What is this?
+## 🤔 Hva er dette?
 
-This project bridges **Claude (or any MCP-compatible AI)** with the **TMDB API**, exposing movie and TV data as callable tools the AI can use mid-conversation.
+Dette prosjektet kobler **Claude AI** til **The Movie Database (TMDB)** via **Model Context Protocol (MCP)**.
 
-Instead of copy-pasting movie titles into a search bar, you can just ask Claude:
-- *"What are the trending movies this week?"*
-- *"Find reviews for The Godfather"*
-- *"Search for sci-fi movies from 2023"*
+I stedet for å søke manuelt på nettet kan du spørre Claude direkte i chatten:
 
-Claude will call the right tool, hit the TMDB API, and return results — all inline in your chat.
+> *"Hva trender på film denne uken?"*
+> *"Finn anmeldelser av Oppenheimer"*
+> *"Søk etter norske thrillere fra 2023"*
+
+Claude kaller riktig verktøy, henter data fra TMDB, og svarer deg — alt i samme samtale.
 
 ---
 
-## Architecture
+## 🏗️ Arkitektur
 
 ```
-Claude Desktop / MCP Client
-        │
-        │  (stdio transport)
-        ▼
-   main.py  ──►  server.py (FastMCP tools)  ──►  services.py (TMDB API calls)
-                                                         │
-                                                         ▼
-                                                   TMDB REST API
+┌─────────────────────────┐
+│   Claude Desktop / MCP  │
+│         Klient          │
+└────────────┬────────────┘
+             │  stdio transport
+             ▼
+┌─────────────────────────┐
+│        main.py          │  ← Starter MCP-serveren
+└────────────┬────────────┘
+             │
+             ▼
+┌─────────────────────────┐
+│        server.py        │  ← Definerer MCP-verktøyene (FastMCP)
+└────────────┬────────────┘
+             │
+             ▼
+┌─────────────────────────┐
+│       services.py       │  ← Kaller TMDB REST API
+└────────────┬────────────┘
+             │
+             ▼
+┌─────────────────────────┐
+│       TMDB API          │  ← Henter film- og seriedata
+└─────────────────────────┘
 ```
 
-| File | Role |
-|------|------|
-| `main.py` | Entry point — starts the MCP server over stdio |
-| `server.py` | Defines all MCP tools using FastMCP decorators |
-| `services.py` | Pure functions that call the TMDB REST API |
+| Fil | Rolle |
+|-----|-------|
+| `main.py` | Inngangspunkt — starter serveren over stdio |
+| `server.py` | Alle MCP-verktøy definert med FastMCP-dekoratorer |
+| `services.py` | Rene funksjoner som snakker med TMDB API |
 
 ---
 
-## Available Tools
+## 🛠️ Tilgjengelige verktøy
 
-Once connected, Claude has access to these tools:
+Når Claude er koblet til, har den tilgang til disse verktøyene:
 
-| Tool | Description |
-|------|-------------|
-| `tmdb_search_movies` | Search for movies by title, year, region, language |
-| `tmdb_multi_search` | Search across movies, TV shows, and people in one query |
-| `tmdb_trending_search` | Get what's trending today or this week |
-| `tmdb_movie_reviews` | Fetch user reviews for a specific movie |
-| `tmdb_tv_reviews` | Fetch user reviews for a TV series |
-| `tmdb_review_details` | Get full details for a specific review by ID |
-
----
-
-## Tech Stack
-
-- **Python 3.12+**
-- **[FastMCP](https://github.com/modelcontextprotocol/python-sdk)** — MCP server framework
-- **[TMDB API](https://developer.themoviedb.org/docs)** — Movie and TV data
-- **[uv](https://github.com/astral-sh/uv)** — Fast Python package manager
-- **python-dotenv** — Environment variable management
+| Verktøy | Beskrivelse |
+|---------|-------------|
+| 🔍 `tmdb_search_movies` | Søk etter filmer på tittel, år, region og språk |
+| 🎭 `tmdb_multi_search` | Søk på tvers av filmer, serier og personer |
+| 📈 `tmdb_trending_search` | Hent det som trender i dag eller denne uken |
+| ⭐ `tmdb_movie_reviews` | Hent brukeranmeldelser for en film |
+| 📺 `tmdb_tv_reviews` | Hent brukeranmeldelser for en TV-serie |
+| 📝 `tmdb_review_details` | Hent fullstendige detaljer for én anmeldelse via ID |
 
 ---
 
-## Getting Started
+## 🚀 Kom i gang
 
-### 1. Prerequisites
+### 1. Forutsetninger
 
 - Python 3.12+
-- [uv](https://github.com/astral-sh/uv) installed
-- A TMDB API key (free — see below)
+- [uv](https://github.com/astral-sh/uv) installert
+- En TMDB API-nøkkel (gratis — se nedenfor)
 
-### 2. Get a TMDB API Key
+### 2. Skaff en TMDB API-nøkkel
 
-1. Go to [themoviedb.org](https://www.themoviedb.org/) and create an account
-2. Navigate to **Settings → API** and request an API key
-3. Copy the **Bearer token** (the long one labeled "API Read Access Token")
+1. Gå til [themoviedb.org](https://www.themoviedb.org/) og opprett en konto
+2. Gå til **Innstillinger → API** og be om en API-nøkkel
+3. Kopier **Bearer-tokenet** (den lange nøkkelen kalt "API Read Access Token")
 
-![TMDB subscription screenshot](public/subscribe_screenshot.png)
+![TMDB abonnementsskjermbilde](public/subscribe_screenshot.png)
 
-### 3. Clone and install
+### 3. Klon og installer
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/movies-mcp-server.git
+git clone https://github.com/simentob/movies-mcp-server.git
 cd movies-mcp-server
 uv sync
 ```
 
-### 4. Configure your API key
+### 4. Konfigurer API-nøkkelen
 
-Create a `.env` file in the project root:
+Opprett en `.env`-fil i prosjektmappen:
 
 ```env
-TMDB_API_KEY="your_bearer_token_here"
+TMDB_API_KEY="din_bearer_token_her"
 ```
 
-![.env file setup](public/env_key.png)
+![.env oppsett](public/env_key.png)
 
-### 5. Run the server
+### 5. Start serveren
 
 ```bash
 uv run main.py
 ```
 
-You should see:
+Du skal se:
 ```
 Starting MCP server...
 ```
 
 ---
 
-## Connect to Claude Desktop
+## 🖥️ Koble til Claude Desktop
 
-To use this with Claude for Desktop, edit your `claude_desktop_config.json`:
+Rediger konfigurasjonsfilen for Claude Desktop:
 
 **macOS** (`~/Library/Application Support/Claude/claude_desktop_config.json`):
 
@@ -123,7 +142,7 @@ To use this with Claude for Desktop, edit your `claude_desktop_config.json`:
       "command": "/opt/homebrew/bin/uv",
       "args": [
         "--directory",
-        "/ABSOLUTE/PATH/TO/movies-mcp-server",
+        "/ABSOLUTT/STI/TIL/movies-mcp-server",
         "run",
         "main.py"
       ]
@@ -141,7 +160,7 @@ To use this with Claude for Desktop, edit your `claude_desktop_config.json`:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\ABSOLUTE\\PATH\\TO\\movies-mcp-server",
+        "C:\\ABSOLUTT\\STI\\TIL\\movies-mcp-server",
         "run",
         "main.py"
       ]
@@ -150,37 +169,37 @@ To use this with Claude for Desktop, edit your `claude_desktop_config.json`:
 }
 ```
 
-Restart Claude Desktop after saving. You should see the tools appear in the tool picker.
+Start Claude Desktop på nytt etter lagring. Verktøyene skal nå dukke opp i verktøyvelgeren.
 
 ---
 
-## Example Conversations
+## 💬 Eksempelsamtaler
 
-Once connected to Claude, you can have conversations like:
+Når Claude er koblet til kan du ha samtaler som dette:
 
-> **You:** What movies are trending today?
+> **Du:** Hva trender på film i dag?
 >
-> **Claude:** *(calls `tmdb_trending_search`)* Here are today's trending movies: ...
+> **Claude:** *(kaller `tmdb_trending_search`)* Her er dagens trendende filmer: ...
 
-> **You:** Find reviews for "Oppenheimer"
+> **Du:** Finn anmeldelser av "Interstellar"
 >
-> **Claude:** *(calls `tmdb_search_movies` then `tmdb_movie_reviews`)* Here are the top reviews for Oppenheimer: ...
+> **Claude:** *(kaller `tmdb_search_movies` og deretter `tmdb_movie_reviews`)* Her er anmeldelsene for Interstellar: ...
 
-> **You:** Search for Korean thriller series
+> **Du:** Søk etter koreanske thrillere
 >
-> **Claude:** *(calls `tmdb_multi_search`)* Found several Korean thrillers: ...
+> **Claude:** *(kaller `tmdb_multi_search`)* Fant flere koreanske thrillere: ...
 
 ---
 
-## Project Structure
+## 📁 Prosjektstruktur
 
 ```
 movies-mcp-server/
-├── main.py          # Starts the MCP server
-├── server.py        # MCP tool definitions (FastMCP)
-├── services.py      # TMDB API service functions
-├── pyproject.toml   # Project dependencies
-├── .env             # Your API key (not committed)
+├── main.py           # Starter MCP-serveren
+├── server.py         # MCP-verktøy (FastMCP)
+├── services.py       # TMDB API-funksjoner
+├── pyproject.toml    # Prosjektavhengigheter
+├── .env              # API-nøkkel (ikke committet)
 ├── public/
 │   ├── subscribe_screenshot.png
 │   └── env_key.png
@@ -189,9 +208,17 @@ movies-mcp-server/
 
 ---
 
-## Notes
+## 📌 Merknader
 
-- This project is **not affiliated with TMDB**. You need your own API key.
-- The server uses **stdio transport**, which is the standard for local MCP servers.
-- API keys are loaded from `.env` and never hardcoded — never commit your `.env` file.
-- For more on MCP, see the [Model Context Protocol docs](https://modelcontextprotocol.io) and the [MCP servers repo](https://github.com/modelcontextprotocol/servers).
+- Dette prosjektet er **ikke tilknyttet TMDB**. Du må bruke din egen API-nøkkel.
+- Serveren bruker **stdio-transport**, som er standarden for lokale MCP-servere.
+- API-nøkler lastes fra `.env` og skrives aldri rett inn i koden — commit aldri `.env`-filen din.
+- Les mer om MCP på [modelcontextprotocol.io](https://modelcontextprotocol.io) og i [MCP servers-repoet](https://github.com/modelcontextprotocol/servers).
+
+---
+
+<div align="center">
+
+Laget av [simentob](https://github.com/simentob)
+
+</div>
